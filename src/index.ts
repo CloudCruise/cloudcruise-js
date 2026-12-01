@@ -80,6 +80,11 @@ export type {
   ExecutionInputRequiredPayload,
   // Existing payloads worth surfacing
   AgentErrorAnalysisPayload,
+  ExecutionStepPayload,
+  ComponentCallPhase,
+  StepComponentPathEntry,
+  ComponentCallOutcomeStatus,
+  StepCallOutcome,
   DecisionWebhookOutcome,
   DecisionWebhookAnsweredVia,
   DecisionWebhookDirective,

@@ -37,11 +37,39 @@ export interface ExecutionStartPayload {
   live_view_url?: string;
 }
 
+export type ComponentCallPhase = "body" | "catch" | "finally";
+
+export interface StepComponentPathEntry {
+  call_node_id: string;
+  call_node_name: string;
+  component_id: string;
+  component_name: string;
+  phase: ComponentCallPhase;
+  catch_index?: number;
+  errors?: string[];
+}
+
+export type ComponentCallOutcomeStatus =
+  | "success"
+  | "caught"
+  | "uncaught"
+  | "cancelled"
+  | "timeout";
+
+export interface StepCallOutcome {
+  status: ComponentCallOutcomeStatus;
+  error_code?: string | null;
+  error_message?: string;
+  failed_step?: string;
+}
+
 export interface ExecutionStepPayload {
   session_id: string;
   workflow_id: string;
   current_step: string;
   next_step: string;
+  component_path?: StepComponentPathEntry[];
+  call_outcome?: StepCallOutcome;
 }
 
 export interface InteractionWaitingPayload {
