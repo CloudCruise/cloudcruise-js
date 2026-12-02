@@ -341,8 +341,6 @@ export interface LoginProactiveConfig {
 export interface LoginFailurePolicy {
   /** Consecutive failed logins after which the credential is paused. 1 to 10; 3 when unset. */
   max_consecutive_failures?: number;
-  /** Pause the credential on the first login that fails because the site rejects the username or password. Off when unset. */
-  pause_on_invalid_credentials?: boolean;
 }
 
 /** How logins run for a domain or a single entry. */
