@@ -38,7 +38,14 @@ export type {
   SiteSettingsEntry,
   ApplySiteSettingsDefaultsRequest,
   SiteSettingsEntryOverrides,
-  ClearSiteSettingsOverridesRequest
+  ClearSiteSettingsOverridesRequest,
+  SiteSettingsLoginProblems,
+  UpdateSiteSettingsEntryLoginRequest,
+  LoginConfig,
+  LoginProactiveConfig,
+  LoginFailurePolicy,
+  LoginRunWindow,
+  LoginState
 } from './vault/types.js';
 
 export type {
@@ -102,7 +109,8 @@ export type {
   PendingDecisionResponse,
   DecisionAnsweredWebhookEventPayload,
   AgentDecisionRequestedPayload,
-  AgentDecisionAnsweredPayload
+  AgentDecisionAnsweredPayload,
+  ExecutionWaitingForLoginPayload
 } from './events/types.js';
 
 export type { WebhookVerificationOptions } from './webhook/types.js';

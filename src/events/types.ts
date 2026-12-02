@@ -12,6 +12,8 @@ export enum EventType {
   ExecutionFailed = "execution.failed",
   ExecutionSuccess = "execution.success",
   ExecutionRequeued = "execution.requeued",
+  /** A credential's session expired and the run waits for its login workflow, then starts another attempt. Not final. */
+  ExecutionWaitingForLogin = "execution.waiting_for_login",
   FileUploaded = "file.uploaded",
   ScreenshotUploaded = "screenshot.uploaded",
   VideoUploaded = "video.uploaded",
@@ -228,6 +230,24 @@ export interface ExecutionRequeuedPayload {
   delay_ms: number;
 }
 
+export interface ExecutionWaitingForLoginPayload {
+  session_id: string;
+  workflow_id: string;
+  error_code: "AUTH-EXPIRED";
+  /** The vault entry whose session expired. */
+  vault_entry: {
+    /** Key of the credential in the workflow. */
+    key: string;
+    /** `permissioned_user_id` of the vault entry. */
+    user_id: string;
+    domain: string;
+  };
+  /** Session ID of the login run, when one was started. */
+  login_session_id?: string;
+  /** Login workflow that logs the entry in again. */
+  login_workflow_id?: string;
+}
+
 export interface EndRunError {
   message: string;
   error_id: string;
@@ -291,6 +311,7 @@ export type EventPayloadMap = {
   [EventType.InteractionFinished]: InteractionFinishedPayload;
   [EventType.AgentErrorAnalysis]: AgentErrorAnalysisPayload;
   [EventType.ExecutionRequeued]: ExecutionRequeuedPayload;
+  [EventType.ExecutionWaitingForLogin]: ExecutionWaitingForLoginPayload;
   [EventType.ExecutionSuccess]: EndRunPayload;
   [EventType.ExecutionFailed]: EndRunPayload;
   [EventType.ExecutionStopped]: EndRunPayload | ExecutionStoppedEarlyPayload;
