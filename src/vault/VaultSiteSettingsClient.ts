@@ -4,6 +4,7 @@ import type {
   SiteSettings,
   SiteSettingsEntry,
   SiteSettingsEntryOverrides,
+  UpdateSiteSettingsEntryLoginRequest,
   UpdateSiteSettingsRequest
 } from './types.js';
 
@@ -61,6 +62,29 @@ export class VaultSiteSettingsClient {
     return await this.makeRequest<SiteSettingsEntry[]>(
       'GET',
       `/vault/site-settings/entries?${params.toString()}`
+    );
+  }
+
+  /**
+   * Sets one entry's own login workflow or login settings, overriding the
+   * domain's. `null` makes the entry use the domain's again; keys left out stay
+   * unchanged.
+   * @returns The entry with its own login settings and login state
+   */
+  async updateEntryLogin(request: UpdateSiteSettingsEntryLoginRequest): Promise<SiteSettingsEntry> {
+    if (!request || !request.domain) {
+      throw new Error('domain is required to update the login settings of an entry');
+    }
+    if (!request.entry_id) {
+      throw new Error('entry_id is required to update the login settings of an entry');
+    }
+    if (request.login_workflow_id === undefined && request.login_config === undefined) {
+      throw new Error('login_workflow_id or login_config is required to update the login settings of an entry');
+    }
+    return await this.makeRequest<SiteSettingsEntry>(
+      'PATCH',
+      '/vault/site-settings/entries/login',
+      request
     );
   }
 

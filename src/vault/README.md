@@ -134,6 +134,75 @@ inherits the domain's value. To turn a limit off on one entry although its domai
 sets it, set `max_concurrency: -1` or a zero interval (`"0 seconds"`) for
 `expiry_time_from_last_use` or `expiry_time_from_session_data_set`.
 
+### Login Settings
+
+A domain's `login_workflow_id` names the workflow that logs its entries in when
+a session expires. `login_config` sets how those logins run: `proactive` logs in
+again shortly before the stored session expires, and `failure_policy` pauses the
+credential after too many failed logins in a row.
+
+```typescript
+await client.vault.siteSettings.update({
+  domain: "example.com",
+  login_workflow_id: "8f1c2d3e-0000-4000-8000-000000000000",
+  login_config: {
+    proactive: {
+      enabled: true,
+      lead_time_seconds: 900, // 60 to 86400, 900 when unset
+      // Hours in which a proactive login may start, in the Run window format
+      window: {
+        time_zone: "Europe/Berlin",
+        regular_hours: [{
+          active_start_day: "MONDAY",
+          active_start_time: { hours: 8 },
+          active_end_day: "FRIDAY",
+          active_end_time: { hours: 18 },
+        }],
+      },
+    },
+    failure_policy: { max_consecutive_failures: 3 }, // 1 to 10, 3 when unset
+  },
+});
+```
+
+The login workflow must be a browser or desktop workflow with a vault credential
+for the domain. `null` clears either setting. Proactive login only renews a
+session that expires, so it needs `expiry_time_from_last_use` or
+`expiry_time_from_session_data_set` on the entry or its domain.
+
+`list()` returns `login_problems` for each domain: how many entries have a paused
+credential and how many have failing logins that are not paused yet. Each item of
+`listEntries(domain)` carries the entry's own `login_config`, its read-only
+`login_state` (failure count, last login run, `paused_at` and `paused_reason`),
+its own expiry settings and `renews_without_expiry`, which is true when renewal is
+on for the entry but no session expiry applies to it, so it is never renewed.
+
+To give one entry its own login workflow or login settings, use
+`updateEntryLogin`. The entry's `login_config` is shallow-merged over the
+domain's. Keys left out stay unchanged; `null` makes the entry use the domain's
+again.
+
+```typescript
+const entry = await client.vault.siteSettings.updateEntryLogin({
+  domain: "example.com",
+  entry_id: entries[0].id,
+  login_config: { failure_policy: { max_consecutive_failures: 5 } },
+});
+
+// Use the domain's login settings again
+await client.vault.siteSettings.updateEntryLogin({
+  domain: "example.com",
+  entry_id: entries[0].id,
+  login_config: null,
+});
+```
+
+When a run finds a session expired and waits for the entry's login workflow, the
+`execution.waiting_for_login` webhook (`EventType.ExecutionWaitingForLogin`) is
+sent with the vault entry, and with `login_session_id` and `login_workflow_id`
+when a login run was started. The run starts another attempt once the login
+finishes.
+
 ### Additional Fields, 2FA Methods and Security Questions
 
 ```typescript

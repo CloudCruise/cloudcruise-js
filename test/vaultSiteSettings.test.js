@@ -172,3 +172,116 @@ test('VaultClient.update omits pinned_settings when absent or empty', async () =
   assert.equal('pinned_settings' in calls[0].body, false);
   assert.equal('pinned_settings' in calls[1].body, false);
 });
+
+const LOGIN_CONFIG = {
+  proactive: {
+    enabled: true,
+    lead_time_seconds: 600,
+    window: {
+      time_zone: 'Europe/Berlin',
+      regular_hours: [
+        {
+          active_start_day: 'MONDAY',
+          active_start_time: { hours: 8 },
+          active_end_day: 'MONDAY',
+          active_end_time: { hours: 18 }
+        }
+      ]
+    }
+  },
+  failure_policy: { max_consecutive_failures: 5 }
+};
+
+test('siteSettings.update sends login_workflow_id and the nested login_config unchanged, so the domain gets that login workflow and those login settings', async () => {
+  const { client, calls } = recordingClient({ id: 's1', domain: 'example.com' });
+
+  await client.siteSettings.update({
+    domain: 'example.com',
+    login_workflow_id: '11111111-1111-4111-8111-111111111111',
+    login_config: LOGIN_CONFIG
+  });
+
+  assert.deepEqual(calls[0], {
+    method: 'PATCH',
+    path: '/vault/site-settings',
+    body: {
+      domain: 'example.com',
+      login_workflow_id: '11111111-1111-4111-8111-111111111111',
+      login_config: LOGIN_CONFIG
+    }
+  });
+});
+
+test('siteSettings.update sends login_workflow_id: null and login_config: null as null, because null is how the API clears a domain default', async () => {
+  const { client, calls } = recordingClient({ id: 's1', domain: 'example.com' });
+
+  await client.siteSettings.update({ domain: 'example.com', login_workflow_id: null, login_config: null });
+
+  assert.deepEqual(calls[0].body, { domain: 'example.com', login_workflow_id: null, login_config: null });
+});
+
+test('siteSettings.updateEntryLogin sends domain, entry_id and the given login keys with PATCH to /vault/site-settings/entries/login and returns the entry the API answers with', async () => {
+  const entry = {
+    id: 'e1',
+    permissioned_user_id: 'user123',
+    overridden: ['login_config'],
+    login_config: LOGIN_CONFIG,
+    login_state: { consecutive_failures: 0 },
+    renews_without_expiry: false,
+    expiry_time_from_last_use: null,
+    expiry_time_from_session_data_set: null
+  };
+  const { client, calls } = recordingClient(entry);
+
+  const result = await client.siteSettings.updateEntryLogin({
+    domain: 'example.com',
+    entry_id: 'e1',
+    login_workflow_id: '11111111-1111-4111-8111-111111111111',
+    login_config: LOGIN_CONFIG
+  });
+
+  assert.deepEqual(calls[0], {
+    method: 'PATCH',
+    path: '/vault/site-settings/entries/login',
+    body: {
+      domain: 'example.com',
+      entry_id: 'e1',
+      login_workflow_id: '11111111-1111-4111-8111-111111111111',
+      login_config: LOGIN_CONFIG
+    }
+  });
+  assert.deepEqual(result, entry);
+});
+
+test('siteSettings.updateEntryLogin leaves an omitted key out of the body and sends a null key as null, because the API keeps omitted keys unchanged and resets null keys to the domain value', async () => {
+  const { client, calls } = recordingClient({ id: 'e1' });
+
+  await client.siteSettings.updateEntryLogin({ domain: 'example.com', entry_id: 'e1', login_config: null });
+
+  assert.deepEqual(calls[0].body, { domain: 'example.com', entry_id: 'e1', login_config: null });
+  assert.equal('login_workflow_id' in calls[0].body, false);
+});
+
+test('siteSettings.updateEntryLogin without login_workflow_id and login_config throws before any request, because the API rejects a request with nothing to update', async () => {
+  const { client, calls } = recordingClient({});
+
+  await assert.rejects(
+    () => client.siteSettings.updateEntryLogin({ domain: 'example.com', entry_id: 'e1' }),
+    /login_workflow_id or login_config is required/
+  );
+  assert.equal(calls.length, 0);
+});
+
+test('siteSettings.updateEntryLogin without a domain or entry_id throws before any request, because the API needs both to find the entry', async () => {
+  const { client, calls } = recordingClient({});
+
+  await assert.rejects(
+    () => client.siteSettings.updateEntryLogin({ entry_id: 'e1', login_config: null }),
+    /domain is required/
+  );
+  await assert.rejects(
+    () => client.siteSettings.updateEntryLogin({ domain: 'example.com', login_config: null }),
+    /entry_id is required/
+  );
+  assert.equal(calls.length, 0);
+});
