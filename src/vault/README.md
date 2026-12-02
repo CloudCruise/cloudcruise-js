@@ -160,7 +160,10 @@ await client.vault.siteSettings.update({
         }],
       },
     },
-    failure_policy: { max_consecutive_failures: 3 }, // 1 to 10, 3 when unset
+    failure_policy: {
+      max_consecutive_failures: 3, // 1 to 10, 3 when unset
+      pause_on_invalid_credentials: true, // pause on the first invalid-credentials login
+    },
   },
 });
 ```
