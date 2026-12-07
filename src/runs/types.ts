@@ -152,6 +152,12 @@ export interface RunResult {
   file_urls: SignedFileUrl[];
   screenshot_urls: SignedScreenshotUrl[];
   errors: RunError[] | null;
+  /** When execution began (ISO 8601 date-time), when available. */
+  execution_start?: string | null;
+  /** When execution ended (ISO 8601 date-time), when available. */
+  execution_end?: string | null;
+  /** Total execution time of the run across attempts, in seconds. */
+  cumulative_duration?: number | null;
 }
 
 // Exact return type of RunsService.getRun()
@@ -176,6 +182,12 @@ export interface GetRunResult {
   video_urls: VideoUrl[] | null;
   screenshot_urls?: SignedScreenshotUrl[] | null;
   file_urls: SignedFileUrl[] | null;
+  /** When execution began (ISO 8601 date-time), when available. */
+  execution_start?: string | null;
+  /** When execution ended (ISO 8601 date-time), when available. */
+  execution_end?: string | null;
+  /** Total execution time of the run across attempts, in seconds. */
+  cumulative_duration?: number | null;
 }
 
 export interface WebhookEvent {

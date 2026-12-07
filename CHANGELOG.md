@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 ### Added
 
 - `client.runs.create(request)` queues a run and returns `{ session_id }` without opening an event stream, for servers and serverless functions that receive results by webhook or read them with `client.runs.getResults()`. It sends `POST /run` only; the API validates `run_input_variables`.
+- `GetRunResult` and `RunResult` type `execution_start`, `execution_end` and `cumulative_duration` as optional nullable fields.
 - `Workflow` (returned by `client.workflows.getAllWorkflows()`) includes the settings the API already returns: `enable_password_update_recovery`, `enable_decision_required_recovery`, `decision_timeout_seconds`, `decision_mention_slack_ids`, `allow_requeue` and `deny_requeue_past_dry_run_marker`. All are optional, so existing code that builds a `Workflow` still compiles.
 
 ### Changed
@@ -14,6 +15,10 @@
 ### Fixed
 
 - `client.webhook.verifySignature()` throws a 401 `VerificationError` for a signature header without `=` or with non-hex characters. It threw a `TypeError` or `RangeError` before.
+
+### Removed
+
+- Removed `submitModalAction`, `submitInputVariables`, `onPopupDecisionRequired` and `onInputVariablesRequired` from `RunsClient`, which called the removed `POST /run/{session_id}/new_input_variables` endpoint. Answer `agent.decision_requested` via `client.runs.respondToDecision()` or the event's `respond_url`. The deprecated `execution.input_required` event types remain exported until `2.0.0`.
 
 ## 1.5.0
 

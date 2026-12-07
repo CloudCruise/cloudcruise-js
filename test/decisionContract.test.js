@@ -64,7 +64,7 @@ test('both Decision Required events are in EventType and are subscribable webhoo
   assert.ok(!contract.subscribable_events.includes('execution.input_required'));
 });
 
-test('the API serves the decision answer endpoint and no longer serves new_input_variables, which the deprecated runs helpers call', () => {
+test('the API serves the decision answer endpoint and no longer serves new_input_variables', () => {
   assert.ok(contract.paths.includes('/run/{session_id}/decision/respond'));
   assert.ok(!contract.paths.includes('/run/{session_id}/new_input_variables'));
 });
