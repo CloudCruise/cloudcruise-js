@@ -1,11 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 ### Added
 
 - `ExecutionStepPayload` has optional `component_path` and `call_outcome`, sent for a step that runs inside a component call. `component_path` lists the calls the step runs in, outermost first (`StepComponentPathEntry`: `call_node_id`, `call_node_name`, `component_id`, `component_name`, `phase` of `body`, `catch` or `finally`, and `catch_index` and `errors` in a catch). `call_outcome` (`StepCallOutcome`) is only on the first step of a catch or finally and says why it runs: `status` (`success`, `caught`, `uncaught`, `cancelled`, `timeout`) and, when there is an error, `error_code`, `error_message` and `failed_step`. Both are left out for a step outside any call. `ExecutionStepPayload` and the new types are exported from the package root.
 - `client.runs.create(request)` queues a run and returns `{ session_id }` without opening an event stream, for servers and serverless functions that receive results by webhook or read them with `client.runs.getResults()`. It sends `POST /run` only; the API validates `run_input_variables`.
+- `GetRunResult` and `RunResult` type `execution_start`, `execution_end` and `cumulative_duration` as optional nullable fields.
 - `Workflow` (returned by `client.workflows.getAllWorkflows()`) includes the settings the API already returns: `enable_password_update_recovery`, `enable_decision_required_recovery`, `decision_timeout_seconds`, `decision_mention_slack_ids`, `allow_requeue` and `deny_requeue_past_dry_run_marker`. All are optional, so existing code that builds a `Workflow` still compiles.
 
 ### Changed
@@ -15,6 +16,10 @@
 ### Fixed
 
 - `client.webhook.verifySignature()` throws a 401 `VerificationError` for a signature header without `=` or with non-hex characters. It threw a `TypeError` or `RangeError` before.
+
+### Removed
+
+- Removed `submitModalAction`, `submitInputVariables`, `onPopupDecisionRequired` and `onInputVariablesRequired` from `RunsClient`, which called the removed `POST /run/{session_id}/new_input_variables` endpoint. Answer `agent.decision_requested` via `client.runs.respondToDecision()` or the event's `respond_url`. The deprecated `execution.input_required` event types remain exported until `2.0.0`.
 
 ## 1.5.0
 
