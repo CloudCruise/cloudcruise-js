@@ -98,7 +98,7 @@ test('an answer built from DecisionWebhookAnswer plus decision_id is exactly the
   assert.deepEqual(sorted(aliases.get('DecisionWebhookDirective')), sorted(respond.properties.directive.enum));
 });
 
-test('DecisionWebhookApproval matches the approval object of agent.decision_requested, and its action and source unions list exactly the values the API sends, so an approval question is typed the way the API sends it', () => {
+test('DecisionWebhookApproval matches the approval object of agent.decision_requested, and its action and source unions list exactly the values the API sends, so a Recovery Approval card is typed the way the API sends it', () => {
   const approval = contract.decision_requested.properties.approval;
   assertMatchesSchema('DecisionWebhookApproval', approval);
   assert.deepEqual(sorted(aliases.get('DecisionApprovalAction')), sorted(approval.properties.action.enum));
