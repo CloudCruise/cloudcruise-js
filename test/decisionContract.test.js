@@ -97,3 +97,15 @@ test('an answer built from DecisionWebhookAnswer plus decision_id is exactly the
   );
   assert.deepEqual(sorted(aliases.get('DecisionWebhookDirective')), sorted(respond.properties.directive.enum));
 });
+
+test('DecisionWebhookApproval matches the approval object of agent.decision_requested, and its action and source unions list exactly the values the API sends, so an approval question is typed the way the API sends it', () => {
+  const approval = contract.decision_requested.properties.approval;
+  assertMatchesSchema('DecisionWebhookApproval', approval);
+  assert.deepEqual(sorted(aliases.get('DecisionApprovalAction')), sorted(approval.properties.action.enum));
+  assert.deepEqual(sorted(aliases.get('DecisionApprovalSource')), sorted(approval.properties.source.enum));
+});
+
+test('approval accepted is the only approval value the answer endpoint and agent.decision_answered use, because Reject is sent as directive fail', () => {
+  assert.deepEqual(contract.decision_respond_request.properties.approval.enum, ['accepted']);
+  assert.deepEqual(contract.decision_answered.properties.answer.properties.approval.enum, ['accepted']);
+});
