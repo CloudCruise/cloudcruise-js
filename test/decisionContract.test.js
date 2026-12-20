@@ -97,3 +97,31 @@ test('an answer built from DecisionWebhookAnswer plus decision_id is exactly the
   );
   assert.deepEqual(sorted(aliases.get('DecisionWebhookDirective')), sorted(respond.properties.directive.enum));
 });
+
+test('DecisionWebhookApproval matches the approval object of agent.decision_requested, and its action and source unions list exactly the values the API sends, so a Recovery Approval card is typed the way the API sends it', () => {
+  const approval = contract.decision_requested.properties.approval;
+  assertMatchesSchema('DecisionWebhookApproval', approval);
+  assert.deepEqual(sorted(aliases.get('DecisionApprovalAction')), sorted(approval.properties.action.enum));
+  assert.deepEqual(sorted(aliases.get('DecisionApprovalSource')), sorted(approval.properties.source.enum));
+});
+
+function memberLiterals(interfaceName, memberName) {
+  for (const statement of source.statements) {
+    if (!ts.isInterfaceDeclaration(statement) || statement.name.text !== interfaceName) continue;
+    const member = statement.members.find((m) => ts.isPropertySignature(m) && m.name.getText(source) === memberName);
+    assert.ok(member?.type, `${interfaceName}.${memberName} is declared with a type`);
+    const types = ts.isUnionTypeNode(member.type) ? member.type.types : [member.type];
+    return types.map((t) => {
+      assert.ok(ts.isLiteralTypeNode(t), `${interfaceName}.${memberName} is a literal type, not ${t.getText(source)}`);
+      return t.literal.text;
+    });
+  }
+  assert.fail(`${interfaceName} is declared in src/events/types.ts`);
+}
+
+test('DecisionWebhookAnswer.approval lists exactly the approval values the answer endpoint and agent.decision_answered use, so the SDK never offers an approval answer the API rejects', () => {
+  const sdk = sorted(memberLiterals('DecisionWebhookAnswer', 'approval'));
+  assert.deepEqual(sdk, ['accepted']);
+  assert.deepEqual(sdk, sorted(contract.decision_respond_request.properties.approval.enum));
+  assert.deepEqual(sdk, sorted(contract.decision_answered.properties.answer.properties.approval.enum));
+});

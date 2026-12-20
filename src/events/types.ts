@@ -194,6 +194,16 @@ export interface DecisionWebhookField {
   hint?: string;
 }
 
+export type DecisionApprovalAction = "accept" | "pause_credential";
+
+export type DecisionApprovalSource = "agent" | "template";
+
+export interface DecisionWebhookApproval {
+  action: DecisionApprovalAction;
+  source: DecisionApprovalSource;
+  evidence?: string;
+}
+
 export interface DecisionRequestedWebhookEventPayload {
   decision_id: string;
   answer_by: string;
@@ -202,6 +212,7 @@ export interface DecisionRequestedWebhookEventPayload {
   fields: DecisionWebhookField[];
   free_text: boolean;
   respond_url: string;
+  approval?: DecisionWebhookApproval;
   signed_screenshot_url?: string;
   signed_screenshot_url_expires?: string;
 }
@@ -214,6 +225,7 @@ export interface PendingDecision {
   fields: DecisionWebhookField[];
   free_text: boolean;
   respond_url: string;
+  approval?: DecisionWebhookApproval;
 }
 
 export interface PendingDecisionResponse {
@@ -225,6 +237,7 @@ export interface DecisionWebhookAnswer {
   values?: Record<string, DecisionWebhookFieldValue>;
   text?: string;
   directive?: DecisionWebhookDirective;
+  approval?: "accepted";
 }
 
 export interface DecisionAnsweredWebhookEventPayload {

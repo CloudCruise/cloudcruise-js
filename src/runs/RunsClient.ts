@@ -454,7 +454,7 @@ export class RunsClient {
    * Answers a question the recovery agent asked during a run (Decision
    * Required). The agent.decision_requested event carries the decision_id and
    * the fields; answer them by id in `values`, using the option id for choice
-   * fields. Send at least one of values, text or directive.
+   * fields. Send at least one of values, text, directive or approval.
    *
    * The first accepted answer from the API, Slack or the dashboard resolves the
    * decision. The endpoint returns 404 once the decision is answered, expired
